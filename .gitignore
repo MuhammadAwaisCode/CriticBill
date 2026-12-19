@@ -1,12 +1,5 @@
 .env
-/data/
-/backups/
-node_modules/
-*.sqlite*
-
 .env.*
 !.env.example
-*.db
-*.db-wal
-*.db-shm
+node_modules/
 *.log

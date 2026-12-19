@@ -1,1 +1,108 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CriticBill | Admin</title><link rel="stylesheet" href="/style.css"><script src="/admin.js" defer></script></head><body><main class="wrap admin-main"><div class="admin-bar"><a href="/">← Landing page</a><button class="button small" id="logout" hidden>Sign out</button></div><h1>Demo request dashboard</h1><p class="message" id="notice" role="status"></p><section class="admin-panel login" id="login"><h2>Admin sign in</h2><form id="login-form"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button">Sign in</button></form></section><section class="admin-panel" id="dashboard" hidden><div class="admin-bar"><h2>Demo requests</h2><button class="button small" id="refresh">Refresh</button></div><p id="count"></p><div id="leads" class="lead-list"></div><div class="pager"><button class="button small" id="prev">Previous</button><span id="page"></span><button class="button small" id="next">Next</button></div></section></main></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Admin — CriticBill</title>
+    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="stylesheet" href="/assets/admin.css" />
+    <script defer src="/assets/admin.js"></script>
+  </head>
+  <body class="admin-body">
+    <header class="header">
+      <div class="wrap nav">
+        <a href="/"
+          ><img
+            class="logo"
+            src="/assets/logo.webp"
+            width="353"
+            height="226"
+            alt="CriticBill" /></a
+        ><a class="cta small" href="/">Landing page →</a>
+      </div>
+    </header>
+    <main class="wrap section">
+      <section class="admin-banner">
+        <div>
+          <span class="eyebrow">CRITICBILL ADMIN</span>
+          <h1>Demo request workspace.</h1>
+          <p>Manage your customer inquiries securely.</p>
+        </div>
+        <button class="cta small" id="logout" hidden>Sign out</button>
+      </section>
+      <p id="notice" class="form-status" role="status" hidden></p>
+      <section class="demo auth-card" id="login-panel">
+        <h2>Administrator sign in</h2>
+        <p>Use your authorized Supabase account.</p>
+        <form id="login-form">
+          <label for="email">Email</label
+          ><input
+            id="email"
+            type="email"
+            autocomplete="username"
+            required
+            maxlength="254"
+          /><label for="password">Password</label
+          ><input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="256"
+          /><button class="cta" type="submit">Sign in →</button>
+        </form>
+      </section>
+      <section class="demo auth-card" id="mfa-panel" hidden>
+        <h2>Two-factor authentication</h2>
+        <p id="mfa-help">Enter your six-digit authenticator code.</p>
+        <button class="cta" id="enroll" hidden>Set up authenticator</button>
+        <div id="secret-box" hidden>
+          <p>
+            In your authenticator app, add a time-based account named CriticBill
+            using this setup key. Keep it private.
+          </p>
+          <code id="secret"></code>
+        </div>
+        <form id="mfa-form" hidden>
+          <label for="code">Six-digit code</label
+          ><input
+            id="code"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            autocomplete="one-time-code"
+            required
+          /><button class="cta" type="submit">Verify →</button>
+        </form>
+      </section>
+      <section id="dashboard" hidden>
+        <div class="admin-toolbar">
+          <div>
+            <h2>Demo requests</h2>
+            <p>Contact information and notification status.</p>
+          </div>
+          <label for="filter"
+            >Filter status<select id="filter">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="closed">Closed</option>
+            </select></label
+          ><button class="cta small" id="reload">Refresh</button>
+        </div>
+        <div id="requests" class="request-list" aria-live="polite"></div>
+        <div class="pager">
+          <button id="prev" class="cta small" disabled>Previous</button
+          ><span id="page-number">Page 1</span
+          ><button id="next" class="cta small" disabled>Next</button>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <strong>CriticBill</strong><span>Authorized access only</span>
+    </footer>
+  </body>
+</html>
