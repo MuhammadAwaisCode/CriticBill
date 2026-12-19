@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
+import { customerEmail, adminEmail } from "./email-templates.mjs";
 export class ApiError extends Error {
   constructor(status, message) {
     super(message);
@@ -174,7 +175,7 @@ export function services(c, transport = fetch, createMailer = nodemailer.createT
       return false;
     }
   }
-  async function transactionalEmail(to, subject, text) {
+  async function transactionalEmail(to, subject, text, html) {
     const smtp = c.smtp;
     if (!smtp?.host || !smtp.user || !smtp.password || !smtp.from || !to)
       return false;
@@ -199,6 +200,7 @@ export function services(c, transport = fetch, createMailer = nodemailer.createT
         to,
         subject,
         text,
+        html,
       });
 
       return result.accepted.length > 0;
@@ -224,6 +226,7 @@ export function services(c, transport = fetch, createMailer = nodemailer.createT
         c.to,
         "New CriticBill demo request",
         text,
+        adminEmail(c.origin, id, x),
       ),
       x.email
         ? transactionalEmail(
@@ -233,6 +236,7 @@ export function services(c, transport = fetch, createMailer = nodemailer.createT
             "Our team will contact you to arrange a suitable time. " +
             "Your appointment is not yet confirmed.\n\n" +
             "Reference: " + id + "\n\nTeam CriticBill",
+            customerEmail(c.origin, id, x),
           )
         : Promise.resolve(null),
     ]);
