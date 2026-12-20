@@ -27,6 +27,7 @@ export function config(env = process.env) {
       "Configure database credentials and RATE_LIMIT_SECRET before public startup",
     );
   return {
+    analyticsSecret: env.GA4_API_SECRET,
     segment: env.RESEND_SEGMENT_ID,
     origin: origin.origin,
     secure: origin.protocol === "https:",

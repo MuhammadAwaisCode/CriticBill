@@ -1,3 +1,4 @@
+import { collectAnalytics } from "./analytics.mjs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { createHmac } from "node:crypto";
@@ -19,6 +20,7 @@ const staticFiles = {
   "/style.css": ["style.css", "text/css; charset=utf-8"],
   "/confirm": ["confirm.html", "text/html; charset=utf-8"],
   "/confirm.js": ["confirm.js", "text/javascript; charset=utf-8"],
+  "/analytics.js": ["analytics.js", "text/javascript; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/assets/admin.css": ["assets/admin.css", "text/css; charset=utf-8"],
   "/assets/admin.js": ["assets/admin.js", "text/javascript; charset=utf-8"],
@@ -136,6 +138,10 @@ export function createServer(c, transport = fetch, createMailer) {
           const data = await readFile(
             new URL("../public/" + file, import.meta.url),
           );
+          if (file === "index.html")
+            res.setHeader("Content-Security-Policy", headers["Content-Security-Policy"].replace(
+              "connect-src 'self'", `connect-src ${c.origin}/api/demo ${c.origin}/api/analytics`,
+            ));
           res.setHeader("Content-Type", type);
           res.setHeader("Content-Length", data.length);
           if (path.startsWith("/assets/"))
@@ -146,6 +152,14 @@ export function createServer(c, transport = fetch, createMailer) {
         if (method === "POST" || method === "PATCH") {
           if (req.headers.origin !== c.origin)
             throw new ApiError(403, "Invalid request origin.");
+        }
+        if (path === "/api/analytics" && method === "POST") {
+          rate(req, "analytics", 90);
+          if (!c.analyticsSecret) throw new ApiError(503, "Analytics unavailable.");
+          const event = await body(req);
+          await collectAnalytics(event, c.analyticsSecret, transport);
+          res.writeHead(204);
+          return res.end();
         }
         if (path === "/api/confirm" && method === "POST") {
           rate(req, "confirm", 10);
