@@ -92,9 +92,12 @@ test("landing consent gates visits, CTA clicks and successful new leads", async 
 
 test("only landing HTML loads the consent script and receives a scoped connection policy", async () => {
   const config = JSON.parse(await read("../vercel.json"));
-  const [common, landing] = config.headers;
+  const [common, landing, index] = config.headers;
+  assert.deepEqual(config.headers.map(rule => rule.source), ["/(.*)", "/", "/index.html"]);
   const policy = group => group.headers.find(h => h.key === "Content-Security-Policy").value;
   assert.match(policy(common), /connect-src 'self';/);
+  assert.match(policy(common), /img-src 'self';/);
+  assert.equal(policy(index), policy(landing));
   assert.doesNotMatch(policy(common), /facebook/);
   assert.match(policy(landing), /img-src 'self' https:\/\/www\.facebook\.com\/tr\/;/);
   assert.match(policy(landing), /connect-src 'self'; script-src-attr 'none';/);
