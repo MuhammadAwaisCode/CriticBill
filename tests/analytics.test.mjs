@@ -96,7 +96,10 @@ test("only landing HTML loads the consent script and receives a scoped connectio
   assert.match(policy(landing), /connect-src 'self'; script-src-attr 'none';/);
   for (const group of [common, landing]) assert.doesNotMatch(policy(group), /unsafe-|\*/);
   const html = await read("../public/index.html");
-  assert.match(html, /noindex,nofollow/);
+  assert.match(html, /content="index,follow"/);
+  assert.doesNotMatch(html, /noindex/);
+  for (const name of ["admin", "confirm"])
+    assert.match(await read("../public/" + name + ".html"), /noindex,nofollow/);
   for (const name of ["admin", "confirm", "privacy"])
     assert.doesNotMatch(await read("../public/" + name + ".html"), /analytics\.js/);
 });
