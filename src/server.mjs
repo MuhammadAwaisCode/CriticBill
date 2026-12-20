@@ -23,6 +23,7 @@ const staticFiles = {
   "/confirm": ["confirm.html", "text/html; charset=utf-8"],
   "/confirm.js": ["confirm.js", "text/javascript; charset=utf-8"],
   "/analytics.js": ["analytics.js", "text/javascript; charset=utf-8"],
+  "/meta-pixel.js": ["meta-pixel.js", "text/javascript; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/assets/admin.css": ["assets/admin.css", "text/css; charset=utf-8"],
   "/assets/admin.js": ["assets/admin.js", "text/javascript; charset=utf-8"],
@@ -143,7 +144,7 @@ export function createServer(c, transport = fetch, createMailer) {
           if (file === "index.html")
             res.setHeader("Content-Security-Policy", headers["Content-Security-Policy"].replace(
               "connect-src 'self'", `connect-src ${c.origin}/api/demo ${c.origin}/api/analytics`,
-            ));
+            ).replace("img-src 'self'", "img-src 'self' https://www.facebook.com/tr/"));
           res.setHeader("Content-Type", type);
           res.setHeader("Content-Length", data.length);
           if (path.startsWith("/assets/"))

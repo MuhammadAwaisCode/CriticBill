@@ -43,10 +43,11 @@ test("landing consent gates visits, CTA clicks and successful new leads", async 
   };
   const calls = [], store = new Map();
   let status, tick = 0;
+  let metaLeads = 0;
   const context = vm.createContext({
     document, URLSearchParams, crypto, performance: { now: () => tick }, location: { pathname: "/", search: "?utm_source=meta&utm_content=secret&email=private" },
     localStorage: { getItem: k => store.get(k), setItem: (k,v) => store.set(k,v), removeItem: k => store.delete(k) },
-    window: { addEventListener() {} }, matchMedia: () => ({ matches: true }),
+    window: { addEventListener() {}, trackMetaLead() { metaLeads++; } }, matchMedia: () => ({ matches: true }),
     FormData: class extends Map { constructor() { super([["name","Private"],["phone","03001234567"]]); } },
     fetch: async (url, opts) => {
       if (url === "/api/analytics") calls.push(JSON.parse(opts.body));
@@ -69,6 +70,7 @@ test("landing consent gates visits, CTA clicks and successful new leads", async 
   assert.equal(calls[1].engagement_time_msec, 250);
   assert.equal(calls[1].session_id, calls[0].session_id);
   for (status of [201, 200, 400, 500, 0]) await form.submit({ preventDefault() {} });
+  assert.equal(metaLeads, 1);
   assert.deepEqual(calls.map(c => c.name), ["page_view", "demo_cta_click", "generate_lead"]);
   for (const c of calls) {
     assert.deepEqual(Object.keys(c).sort(), ["campaign", "client", "engagement_time_msec", "name", "session_id"]);
@@ -93,13 +95,52 @@ test("only landing HTML loads the consent script and receives a scoped connectio
   const [common, landing] = config.headers;
   const policy = group => group.headers.find(h => h.key === "Content-Security-Policy").value;
   assert.match(policy(common), /connect-src 'self';/);
+  assert.doesNotMatch(policy(common), /facebook/);
+  assert.match(policy(landing), /img-src 'self' https:\/\/www\.facebook\.com\/tr\/;/);
   assert.match(policy(landing), /connect-src 'self'; script-src-attr 'none';/);
   for (const group of [common, landing]) assert.doesNotMatch(policy(group), /unsafe-|\*/);
   const html = await read("../public/index.html");
+  assert.match(html, /src="\/meta-pixel\.js"/);
   assert.match(html, /content="index,follow"/);
   assert.doesNotMatch(html, /noindex/);
   for (const name of ["admin", "confirm"])
     assert.match(await read("../public/" + name + ".html"), /noindex,nofollow/);
   for (const name of ["admin", "confirm", "privacy"])
-    assert.doesNotMatch(await read("../public/" + name + ".html"), /analytics\.js/);
+    assert.doesNotMatch(await read("../public/" + name + ".html"), /analytics\.js|meta-pixel\.js|facebook\.com/);
+});
+
+test("advertising consent gates image requests independently and omits sensitive data", async () => {
+  const requests = [], store = new Map([["criticbill.analytics", "accepted"]]);
+  const summary = { focus() {} };
+  const buttons = ["accepted", "declined"].map(value => ({
+    value, addEventListener(type, listener) { this[type] = listener; },
+  }));
+  const control = { querySelector: () => summary, querySelectorAll: () => buttons };
+  const context = vm.createContext({
+    document: { querySelector: () => control, referrer: "https://example.test/?token=secret" },
+    window: { addEventListener(type, listener) { this[type] = listener; } },
+    location: { pathname: "/admin", search: "?email=secret", hash: "#token" },
+    localStorage: { getItem: key => store.get(key), setItem: (k,v) => store.set(k,v) },
+    Image: class { set src(url) { requests.push([url, this.referrerPolicy]); } },
+  });
+  const script = await read("../public/meta-pixel.js");
+  vm.runInContext(script, context);
+  assert.equal(context.window.trackMetaLead, undefined);
+  context.location.pathname = "/";
+  vm.runInContext(script, context);
+  context.window.trackMetaLead();
+  assert.equal(requests.length, 0);
+  buttons[0].click();
+  context.window.pageshow();
+  context.window.trackMetaLead();
+  buttons[1].click();
+  context.window.trackMetaLead();
+  buttons[0].click();
+  store.delete("criticbill.advertising");
+  context.window.storage({ key: null });
+  context.window.trackMetaLead();
+  assert.deepEqual(requests, ["PageView", "Lead"].map(name => [
+    "https://www.facebook.com/tr/?id=2635532616874807&noscript=1&ev=" + name, "no-referrer",
+  ]));
+  assert.equal(store.get("criticbill.analytics"), "accepted");
 });

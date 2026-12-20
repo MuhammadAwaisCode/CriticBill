@@ -569,8 +569,8 @@ details p {
   }
 }
 
-#analytics-consent summary { cursor: pointer; }
-#analytics-consent button {
+.footer details summary { cursor: pointer; }
+.footer details button {
   font: inherit;
   color: inherit;
   background: transparent;

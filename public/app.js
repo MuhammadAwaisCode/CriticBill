@@ -22,7 +22,10 @@ form.addEventListener("submit", async (e) => {
     });
     const result = await response.json();
     if (!response.ok) throw Error(result.message || "Request failed.");
-    if (response.status === 201) window.trackLandingEvent?.("generate_lead");
+    if (response.status === 201) {
+      window.trackLandingEvent?.("generate_lead");
+      window.trackMetaLead?.();
+    }
     message.textContent = result.message;
     form.reset();
     form.elements.email.required = false;
